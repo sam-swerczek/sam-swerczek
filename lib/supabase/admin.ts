@@ -8,6 +8,7 @@ import type { Post, SiteConfig } from '../types';
 // ADMIN QUERIES (using service role key for full access)
 
 export async function getAllPosts() {
+  await verifyAdminAuth();
   const supabase = createServerClient();
 
   const { data, error } = await supabase
@@ -24,6 +25,7 @@ export async function getAllPosts() {
 }
 
 export async function getPostById(id: string) {
+  await verifyAdminAuth();
   const supabase = createServerClient();
 
   const { data, error } = await supabase
@@ -41,6 +43,7 @@ export async function getPostById(id: string) {
 }
 
 export async function getPostsByStatus(published: boolean) {
+  await verifyAdminAuth();
   const supabase = createServerClient();
 
   const { data, error } = await supabase
@@ -68,6 +71,7 @@ export async function getPostsByStatus(published: boolean) {
  */
 
 export async function getPostStats() {
+  await verifyAdminAuth();
   const supabase = createServerClient();
 
   const { data: allPosts, error: allError } = await supabase
@@ -198,6 +202,7 @@ export async function togglePostPublished(id: string, currentStatus: boolean) {
 // SITE CONFIG ADMIN QUERIES
 
 export async function getAllSiteConfig() {
+  await verifyAdminAuth();
   const supabase = createServerClient();
 
   const { data, error } = await supabase
@@ -283,6 +288,7 @@ export async function deleteSiteConfig(id: string) {
 // MEDIA ADMIN QUERIES
 
 export async function getAllMedia() {
+  await verifyAdminAuth();
   const supabase = createServerClient();
 
   const { data, error } = await supabase
