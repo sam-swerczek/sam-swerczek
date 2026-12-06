@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { createRouteClient } from '@/lib/supabase/server';
+import { createRouteClient, createServerClient } from '@/lib/supabase/server';
 import { getCommentsByPostId } from '@/lib/supabase/queries';
 import { createComment } from '@/lib/supabase/mutations';
 import { sanitizeText } from '@/lib/utils/sanitize';
@@ -141,8 +141,26 @@ export async function POST(request: NextRequest) {
         ? rawAvatar
         : null;
 
-    // Create comment - pass authenticated supabase client
-    const comment = await createComment(supabase, {
+    // Only allow comments on published posts. The route client reads posts
+    // under RLS, so drafts are not visible here.
+    const { data: post } = await supabase
+      .from('posts')
+      .select('id')
+      .eq('id', postId)
+      .eq('published', true)
+      .maybeSingle();
+
+    if (!post) {
+      return NextResponse.json(
+        { error: 'Post not found' },
+        { status: 404 }
+      );
+    }
+
+    // Create comment with the service role client. Commenters have no direct
+    // write access to the comments table, so every comment goes through this
+    // route's auth, rate limit, sanitizing and server-side author snapshot.
+    const comment = await createComment(createServerClient(), {
       post_id: postId,
       author_id: user.id,
       author_name: authorName,
