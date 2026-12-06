@@ -16,6 +16,7 @@ import type { Song, CreateSongData, UpdateSongData, Comment, CreateCommentData }
  * Get all songs (including inactive) for admin use
  */
 export async function getAllSongs(): Promise<Song[]> {
+  await verifyAdminAuth();
   const supabase = createServerClient();
 
   const { data, error } = await supabase
