@@ -119,6 +119,12 @@ export default function PostList({ posts, onDelete, onTogglePublished }: PostLis
                       {post.published ? 'Unpublish' : 'Publish'}
                     </button>
                     <Link
+                      href={`/admin/posts/${post.id}/preview`}
+                      className="px-3 py-1 text-xs rounded-lg border border-gray-700 hover:bg-background-primary transition-colors"
+                    >
+                      Preview
+                    </Link>
+                    <Link
                       href={`/admin/posts/${post.id}`}
                       className="px-3 py-1 text-xs rounded-lg border border-gray-700 hover:bg-background-primary transition-colors"
                     >
