@@ -285,7 +285,9 @@ export async function toggleSongActive(id: string, currentStatus: boolean): Prom
 // =============================================
 // Note: These are NOT server actions - they're used from API routes
 // which handle their own authentication and validation
-// They accept a supabase client as parameter to use the authenticated route client
+// They accept a supabase client as parameter. The comment API routes pass the
+// service role client after verifying auth and ownership, because commenters
+// have no direct write access to the comments table.
 
 /**
  * Create a new comment (called from API route with authenticated client)

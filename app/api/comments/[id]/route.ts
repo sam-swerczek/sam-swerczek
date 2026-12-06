@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { createRouteClient } from '@/lib/supabase/server';
+import { createRouteClient, createServerClient } from '@/lib/supabase/server';
 import { updateComment, deleteComment } from '@/lib/supabase/mutations';
 import { sanitizeText } from '@/lib/utils/sanitize';
 import { isValidUUID } from '@/lib/utils/validators';
@@ -110,8 +110,8 @@ export async function PUT(
     // Strip out any HTML/script tags - plain text only
     const sanitizedContent = sanitizeText(trimmedContent);
 
-    // Update comment - pass authenticated supabase client
-    const updatedComment = await updateComment(supabase, commentId, sanitizedContent);
+    // Update with the service role client (ownership verified above)
+    const updatedComment = await updateComment(createServerClient(), commentId, sanitizedContent);
 
     if (!updatedComment) {
       return NextResponse.json(
@@ -209,8 +209,8 @@ export async function DELETE(
       );
     }
 
-    // Delete comment - pass authenticated supabase client
-    const success = await deleteComment(supabase, commentId);
+    // Delete with the service role client (ownership verified above)
+    const success = await deleteComment(createServerClient(), commentId);
 
     if (!success) {
       return NextResponse.json(
